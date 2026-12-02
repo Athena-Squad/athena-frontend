@@ -51,7 +51,7 @@
 
     <div class="side-foot">
       <div class="quote">
-        <p>“Grandes resultados não vêm do acaso, mas da constância.?�</p>
+        <p>“Grandes resultados não vêm do acaso, mas da constância.</p>
         <div class="rule"><svg class="i"><use href="#i-dumbbell"/></svg><i></i></div>
       </div>
       <p class="ver">Athena Personal Trainer &nbsp;v1.0</p>
@@ -78,8 +78,8 @@
   </div>
 </div>
         <label class="select" for="aluno">
-          <select id="aluno" aria-label="Aluno">
-            <option>Ana Ribeiro</option>
+          <select id="aluno" aria-label="Aluno" disabled>
+            <option value="">Carregando alunos…</option>
           </select>
           <svg class="i"><use href="#i-chevron"/></svg>
         </label>
@@ -92,122 +92,24 @@
       </div>
     </header>
 
-    <section class="grid stats" aria-label="Resumo">
-      <article class="card stat">
-        <div class="stat-top"><span>Variação de peso</span><svg class="i"><use href="#i-trend-down"/></svg></div>
-        <div class="v hi">-3.9 kg</div>
-      </article>
-      <article class="card stat">
-        <div class="stat-top"><span>% de gordura</span><svg class="i"><use href="#i-trend-down"/></svg></div>
-        <div class="v">22.8%</div>
-        <div class="n">antes 27%</div>
-      </article>
-      <article class="card stat">
-        <div class="stat-top"><span>Frequência</span><svg class="i"><use href="#i-calendar-check"/></svg></div>
-        <div class="v">88%</div>
-        <div class="n">dos treinos previstos</div>
-      </article>
-      <article class="card stat">
-        <div class="stat-top"><span>Sequência atual</span><svg class="i"><use href="#i-flame"/></svg></div>
-        <div class="v">14 dias</div>
-      </article>
+    <section class="grid stats" aria-label="Rendimento do aluno">
+      <article class="card stat"><div class="stat-top"><span>Treinos no mês</span><svg class="i"><use href="#i-calendar-check"/></svg></div><div class="v hi" id="monthly-count">0</div><div class="n">dias treinados</div><div class="mini-chart" id="monthly-chart" aria-label="Dias treinados por semana no mês atual"></div></article>
+      <article class="card stat"><div class="stat-top"><span>Volume total</span><svg class="i"><use href="#i-dumbbell"/></svg></div><div class="v" id="volume-total">0 kg</div><div class="n">volume registrado</div></article>
+      <article class="card stat"><div class="stat-top"><span>Intensidade média</span><svg class="i"><use href="#i-flame"/></svg></div><div class="v" id="average-intensity">0%</div><div class="n">com base no feedback de fadiga</div></article>
+      <article class="card stat"><div class="stat-top"><span>Consistência mensal</span><svg class="i"><use href="#i-trend-up"/></svg></div><div class="v" id="monthly-consistency">0%</div><div class="n">últimos 28 dias</div></article>
     </section>
 
     <section class="grid row-a">
-      <article class="card">
-        <div class="card-head">
-          <h2>Peso corporal</h2>
-          <span class="range">68 → <b>64.1 kg</b></span>
-        </div>
-        <div class="plot" id="plot" role="img" aria-label="Peso corporal por semana, de 68 kg na semana 1 a 64.1 kg na semana 8"></div>
-      </article>
-
-      <article class="card">
-        <h2>Medidas (cm)</h2>
-        <ul class="measures" id="measures"></ul>
-      </article>
+      <article class="card"><h2>Frequência de treinos</h2><p class="sub">Dias treinados nas últimas 4 semanas</p><div class="week-chart" id="weekly-chart" aria-label="Frequência de treinos nas últimas quatro semanas"></div></article>
+      <article class="card"><h2>Treino mais realizado</h2><p class="sub" id="most-workout-title">Sem registros</p><ul class="distribution" id="workout-distribution"></ul></article>
     </section>
 
     <section class="grid row-b">
-      <article class="card">
-        <h2>Evolução de cargas</h2>
-        <p class="sub">Carga máxima: início vs. atual</p>
-        <ul class="loads" id="loads"></ul>
-      </article>
-
-      <article class="card">
-        <h2>Frequência de treinos</h2>
-        <p class="sub">Últimas 8 semanas</p>
-        <div class="heat" id="heat" role="img" aria-label="Frequência de treinos nas últimas 8 semanas, em 4 fileiras de 14 dias"></div>
-        <div class="legend" aria-hidden="true"><span>Menos</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><span>Mais</span></div>
-      </article>
+      <article class="card load-card"><div class="card-head"><div><h2>Evolução de cargas</h2><p class="sub">Carga registrada por execução</p></div><label class="exercise-filter" for="exercise-filter">Exercício<select id="exercise-filter" disabled><option value="">Sem registros</option></select></label></div><div class="plot" id="load-chart" role="img" aria-label="Evolução de cargas do exercício selecionado"></div></article>
     </section>
   </main>
 </div>
 
-<script>
-(function () {
-  var weights = [68, 67.4, 66.9, 66.1, 65.8, 65.2, 64.7, 64.1];
-  var top = 69.0, bottom = 63.2;
-  var n = weights.length;
-
-  // Gráfico de peso
-  var plot = document.getElementById('plot');
-  var pts = weights.map(function (v, i) {
-    return { x: i / (n - 1) * 100, y: (top - v) / (top - bottom) * 100, v: v, i: i };
-  });
-  var line = pts.map(function (p, i) { return (i ? 'L' : 'M') + p.x.toFixed(2) + ',' + p.y.toFixed(2); }).join(' ');
-  var area = line + ' L100,100 L0,100 Z';
-  var grid = [0, 33.33, 66.67, 100].map(function (y) {
-    return '<line class="grid-l" x1="0" x2="100" y1="' + y + '" y2="' + y + '"/>';
-  }).join('');
-  var html = '<svg class="chart" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
-    '<defs><linearGradient id="fillw" x1="0" y1="0" x2="0" y2="1">' +
-    '<stop offset="0" style="stop-color:var(--cyan);stop-opacity:.34"/>' +
-    '<stop offset="1" style="stop-color:var(--cyan);stop-opacity:0"/></linearGradient></defs>' +
-    grid + '<path d="' + area + '" fill="url(#fillw)"/><path class="line" d="' + line + '"/></svg>';
-  pts.forEach(function (p) {
-    html += '<div class="pt" tabindex="0" style="left:' + p.x + '%;top:' + p.y + '%" data-tip="S' + (p.i + 1) + ' · ' + p.v + ' kg"></div>';
-    html += '<span class="xl" style="left:' + p.x + '%">S' + (p.i + 1) + '</span>';
-  });
-  plot.innerHTML = html;
-
-  // Medidas
-  var measures = [['Cintura', 78, 71], ['Quadril', 102, 98], ['Braço', 28, 29.5], ['Coxa', 58, 57]];
-  document.getElementById('measures').innerHTML = measures.map(function (m) {
-    var d = Math.round((m[2] - m[1]) * 10) / 10;
-    var cls = d > 0 ? 'up' : 'down';
-    var txt = (d > 0 ? '+' : '−') + Math.abs(d);
-    return '<li><span>' + m[0] + '</span><span class="vals">' + m[1] + ' → <b>' + m[2] + '</b><span class="d ' + cls + '">' + txt + '</span></span></li>';
-  }).join('');
-
-  // Evolução de cargas (escala: maior carga atual = 100%)
-  var loads = [['Agachamento', 50, 72], ['Supino', 30, 42], ['Terra', 60, 85], ['Remada', 28, 40]];
-  var max = Math.max.apply(null, loads.map(function (l) { return l[2]; }));
-  document.getElementById('loads').innerHTML = loads.map(function (l) {
-    var pct = Math.round((l[2] / l[1] - 1) * 100);
-    return '<li><div class="l-head"><span>' + l[0] + '</span><span class="l-vals">' + l[1] + ' kg → <b>' + l[2] + ' kg</b><em>+' + pct + '%</em></span></div>' +
-      '<div class="track" role="img" aria-label="' + l[0] + ': de ' + l[1] + ' kg para ' + l[2] + ' kg">' +
-      '<span class="now" style="width:' + (l[2] / max * 100).toFixed(1) + '%"></span>' +
-      '<span class="start" style="width:' + (l[1] / max * 100).toFixed(1) + '%"></span></div></li>';
-  }).join('');
-
-  // Frequência de treinos (4 fileiras x 14 dias = 8 semanas)
-  var levels = [
-    1,2,0,1,2,3,1,2,3,1,0,3,1,2,
-    3,1,2,3,1,2,3,0,2,3,1,2,3,1,
-    2,0,1,2,3,1,2,3,1,0,3,1,2,3,
-    1,2,3,1,2,3,0,2,3,1,2,3,1,2
-  ];
-  var names = ['Sem treino', 'Atividade baixa', 'Atividade média', 'Atividade alta'];
-  document.getElementById('heat').innerHTML = levels.map(function (l) {
-    return '<i class="l' + l + '" title="' + names[l] + '"></i>';
-  }).join('');
-
-  // Itens de menu de outras telas ainda sem página
-  
-})();
-</script>
-
+<script type="module" src="../js/progresso.js"></script>
 <script type="module" src="../js/profile-menu.js"></script>
 </body></html>
