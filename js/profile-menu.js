@@ -30,12 +30,12 @@ function setupNotifications(perfil) {
       localStorage.setItem(key, firstSeen);
       return firstSeen;
     } catch (error) {
-      console.warn('N�o foi possível registrar o primeiro aviso deste aluno.', error);
+      console.warn('Não foi possível registrar o primeiro aviso deste aluno.', error);
       return new Date().toISOString();
     }
   };
   const markSeen = () => {
-    try { localStorage.setItem(seenKey, new Date().toISOString()); } catch (error) { console.warn('N�o foi possível salvar notificações lidas.', error); }
+    try { localStorage.setItem(seenKey, new Date().toISOString()); } catch (error) { console.warn('Não foi possível salvar notificações lidas.', error); }
     if (dot) dot.hidden = true;
   };
   button.addEventListener('click', () => {
@@ -73,7 +73,7 @@ function setupNotifications(perfil) {
     const list = panel.querySelector('.notifications-list');
     list.replaceChildren();
     if (!items.length) {
-      list.textContent = 'Nenhuma notifica��o recente.';
+      list.textContent = 'Nenhuma notificação recente.';
       markSeen();
       return;
     }
@@ -88,12 +88,12 @@ function setupNotifications(perfil) {
       list.append(row);
     });
     let seen = 0;
-    try { seen = Date.parse(localStorage.getItem(seenKey) || '') || 0; } catch (error) { console.warn('N�o foi possível ler notificações lidas.', error); }
+    try { seen = Date.parse(localStorage.getItem(seenKey) || '') || 0; } catch (error) { console.warn('Não foi possível ler notificações lidas.', error); }
     const hasUnread = items.some((item) => (Date.parse(item.at) || 0) > seen);
     if (dot) dot.hidden = !hasUnread;
   })().catch((error) => {
     console.error('Falha ao carregar notificações:', error);
-    panel.querySelector('.notifications-list').textContent = 'N�o foi possível carregar notificações.';
+    panel.querySelector('.notifications-list').textContent = 'Não foi possível carregar notificações.';
   });
 }
 
@@ -137,7 +137,7 @@ try {
     }
   }
 } catch (error) {
-  console.error('N�o foi possível carregar o perfil:', error);
+  console.error('Não foi possível carregar o perfil:', error);
   document.querySelectorAll('[data-profile-name]').forEach((element) => safeText(element, 'Perfil indisponível'));
   document.querySelectorAll('[data-profile-role]').forEach((element) => safeText(element, ''));
   safeText(document.querySelector('[data-profile-initials]'), '—');

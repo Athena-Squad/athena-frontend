@@ -1,7 +1,7 @@
 import { supabase } from './supabase-client.js';
 
 // ==========================================
-// MÓDULO: AUTENTICA��O E SESS�O
+// MÓDULO: AUTENTICAÇÃO E SESSÃO
 // ==========================================
 export async function obterUsuarioAtual() {
     const { data: { session }, error } = await supabase.auth.getSession();
@@ -27,7 +27,7 @@ export async function obterPerfilLogado() {
 
   if (!perfil) {
     await supabase.auth.signOut();
-    throw new Error('Perfil n�o encontrado na base de dados. Verifique se a conta foi provisionada corretamente.');
+    throw new Error('Perfil não encontrado na base de dados. Verifique se a conta foi provisionada corretamente.');
   }
 
   return { user: session.user, perfil };
@@ -64,7 +64,7 @@ const { data: authData, error: authError } = await supabase.auth.signUp({
 
 if (authError) throw authError;
 if (!authData.session) {
-  throw new Error('Confirme seu e-mail antes de continuar ou desative a confirma��o de e-mail no Supabase.');
+  throw new Error('Confirme seu e-mail antes de continuar ou desative a confirmação de e-mail no Supabase.');
 }
 
 // 2. Busca o ID real da tabela public.perfis vinculado ao auth_id recém-criado
@@ -75,7 +75,7 @@ const { data: perfilCriado, error: perfilError } = await supabase
   .single();
 
 if (perfilError || !perfilCriado) {
-  throw new Error('N�o foi possível localizar o perfil criado pela trigger.');
+  throw new Error('Não foi possível localizar o perfil criado pela trigger.');
 }
 
 // 3. Insere em public.alunos usando perfilCriado.id (que bate com a policy RLS)
@@ -120,11 +120,11 @@ export async function cadastrarProfessor({ email, senha, nomeCompleto, cref }) {
 
     if (authError) throw authError;
 
-    // Declara��o explícita do ID do utilizador criado
+    // Declaração explícita do ID do utilizador criado
     const userId = authData.user?.id;
 
     if (!userId) {
-        throw new Error("N�o foi possível obter o ID do utilizador autenticado.");
+        throw new Error("Não foi possível obter o ID do utilizador autenticado.");
     }
 
     // 2. Cria o Perfil base na tabela 'perfis'
@@ -139,7 +139,7 @@ export async function cadastrarProfessor({ email, senha, nomeCompleto, cref }) {
 
     if (perfilError) throw perfilError;
 
-    // 3. Cria a especializa��o na tabela 'professores'
+    // 3. Cria a especialização na tabela 'professores'
     const { error: profError } = await supabase
         .from('professores')
         .insert([{

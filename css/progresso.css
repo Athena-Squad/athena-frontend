@@ -119,8 +119,8 @@
 
   .grid { display: grid; gap: 18px; }
   .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 18px; }
-  .row-a { grid-template-columns: minmax(0, 1fr) 347px; margin-bottom: 18px; }
-  .row-b { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .row-a { grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr); margin-bottom: 18px; }
+  .row-b { grid-template-columns: minmax(0, 1fr); }
 
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px; min-width: 0; }
   .card h2 { margin: 0; font: 600 15px/1.2 var(--font-display); }
@@ -134,9 +134,27 @@
   .stat .v.hi { color: var(--cyan); }
   .stat .n { font-size: 10.5px; color: var(--muted); }
 
-  /* Gráfico de peso */
-  .range { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .range b { color: var(--cyan); font-weight: 600; }
+  /* Gráficos de progresso */
+  .stat { min-height: 124px; }
+  .mini-chart { height: 54px; display: flex; align-items: end; gap: 8px; margin-top: 8px; }
+  .month-bar { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: end; align-items: center; gap: 4px; }
+  .month-bar .bar { width: 100%; min-height: 2px; background: var(--cyan-soft); border-radius: 4px 4px 1px 1px; }
+  .month-bar small, .week-bar small { color: var(--muted); font-size: 10px; white-space: nowrap; }
+  .week-chart { min-height: 190px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+  .week-bar { display: flex; flex-direction: column; align-items: center; justify-content: end; gap: 5px; color: var(--fg-soft); }
+  .week-bar b { font: 600 12px var(--font-display); }
+  .bar-track { width: min(42px, 70%); height: 130px; display: flex; align-items: end; background: var(--card-2); border-radius: 7px; overflow: hidden; }
+  .bar-track .bar { width: 100%; min-height: 2px; background: linear-gradient(0deg, var(--teal), var(--cyan)); border-radius: 6px 6px 0 0; }
+  .distribution { list-style: none; display: flex; flex-direction: column; gap: 13px; padding: 0; margin: 18px 0 0; }
+  .distribution li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px 12px; align-items: center; font-size: 12px; }
+  .distribution li > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg-soft); }
+  .distribution li > b { color: var(--cyan); font-variant-numeric: tabular-nums; }
+  .distribution-track { grid-column: 1 / -1; height: 6px; background: var(--card-2); border-radius: 99px; overflow: hidden; }
+  .distribution-track span { display: block; height: 100%; background: var(--teal); border-radius: inherit; }
+  .load-card .card-head { align-items: center; }
+  .exercise-filter { display: grid; gap: 4px; color: var(--muted); font-size: 10px; }
+  .exercise-filter select { max-width: 220px; height: 34px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; background: var(--card-2); color: var(--fg); font: 500 12px var(--font-body); }
+  .empty-state { margin: auto; color: var(--muted); text-align: center; font-size: 12px; }
   .plot { position: relative; height: 230px; margin: 28px 28px 44px; }
   .plot svg.chart { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .plot .grid-l { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
@@ -152,34 +170,6 @@
   }
   .pt:hover::after, .pt:focus-visible::after { opacity: 1; }
   .xl { position: absolute; top: calc(100% + 14px); transform: translateX(-50%); font: 500 13px var(--font-display); color: var(--muted); }
-
-  /* Medidas */
-  .measures { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-  .measures li { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--card-2); border-radius: 12px; padding: 12px 14px; font-size: 12.5px; }
-  .measures .vals { display: flex; align-items: baseline; gap: 6px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .measures .vals b { color: var(--fg); font-weight: 600; font-size: 13px; }
-  .measures .d { font-size: 11px; font-weight: 500; }
-  .down { color: var(--mint); }
-  .up { color: var(--cyan); }
-
-  /* Cargas */
-  .loads { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
-  .loads .l-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 12px; margin-bottom: 6px; flex-wrap: wrap; }
-  .loads .l-vals { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .loads .l-vals b { color: var(--cyan); font-weight: 600; }
-  .loads .l-vals em { font-style: normal; font-size: 10.5px; color: var(--mint); margin-left: 4px; }
-  .track { position: relative; height: 8px; border-radius: 99px; background: var(--card-2); overflow: hidden; }
-  .track .now { position: absolute; inset: 0 auto 0 0; background: var(--cyan); border-radius: 99px; }
-  .track .start { position: absolute; inset: 0 auto 0 0; background: var(--cyan-soft); border-radius: 99px; }
-
-  /* Frequência */
-  .heat { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 6px; margin-top: 18px; }
-  .heat i { display: block; aspect-ratio: 1.15; border-radius: 5px; }
-  .l0 { background: var(--heat0); } .l1 { background: var(--heat1); } .l2 { background: var(--heat2); } .l3 { background: var(--heat3); }
-  .legend { display: flex; justify-content: flex-end; align-items: center; gap: 5px; margin-top: 14px; font-size: 10.5px; color: var(--muted); }
-  .legend i { width: 10px; height: 10px; border-radius: 3px; display: block; }
-  .legend span:first-child { margin-right: 3px; }
-  .legend span:last-child { margin-left: 3px; }
 
   @media (max-width: 1100px) {
     .row-a { grid-template-columns: minmax(0, 1fr); }
@@ -201,7 +191,6 @@
     .side-foot { display: none; }
     .main { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
     .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .row-b { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 560px) {
     .tools { width: 100%; }
@@ -210,6 +199,7 @@
     .stat .v { font-size: 24px; }
     .card { padding: 18px 16px; }
     .plot { margin-inline: 22px; height: 200px; }
-    .heat { gap: 4px; }
+    .week-chart { gap: 6px; }
+    .exercise-filter select { max-width: 150px; }
   }
   @media (prefers-reduced-motion: reduce) { .pt::after { transition: none; } }
