@@ -50,33 +50,36 @@
     <div class="col">
       <header class="topbar">
         <div>
-          <p class="eyebrow" id="saudacao" data-profile-greeting>Ola!</p>
+          <p class="eyebrow" id="saudacao" data-profile-greeting>Olá!</p>
           <h1>Treino de Hoje</h1>
-          <p class="when">Terça · 20 out · Hipertrofia ABC �” Treino A</p>
+          <p class="when">Carregando fichas...</p>
         </div>
         <div class="tools">
           <button class="icon-btn" type="button" aria-label="Notificações"><svg class="i"><use href="#i-bell"/></svg><span class="dot-on" hidden></span></button>
           <div class="profile-menu-wrap" data-profile>
-  <button class="user" type="button" aria-label="Menu do usuario" aria-expanded="false" aria-controls="profile-menu" data-profile-toggle><span class="avatar" data-profile-initials>??</span><div><b data-profile-name>Carregando...</b><small data-profile-role></small></div><svg class="i profile-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+  <button class="user" type="button" aria-label="Menu do usuário" aria-expanded="false" aria-controls="profile-menu" data-profile-toggle><span class="avatar" data-profile-initials>??</span><div><b data-profile-name>Carregando...</b><small data-profile-role></small></div><svg class="i profile-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
   <div class="profile-menu" id="profile-menu" data-profile-menu hidden><div class="profile-menu-head"><strong data-profile-name>Carregando...</strong><span data-profile-role></span></div><a href="./painel-aluno.html" data-profile-shortcut>Meu treino atual</a><div class="profile-menu-divider" role="separator"></div><button id="btn-logout" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.36 6.64a9 9 0 1 1-12.73 0M12 2v10"/></svg>Sair da conta</button></div>
 </div>
         </div>
       </header>
 
       <section class="card summary" aria-label="Resumo do treino">
-        <div class="s-head"><b id="s-count">1 de 8 exercícios</b><span id="s-pct">13%</span></div>
-        <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="13" id="s-track"><span id="s-bar" style="width:13%"></span></div>
+        <div class="suggested-heading"><div><span class="tag">Treino Sugerido para Hoje</span><h2 id="suggested-title">Carregando...</h2><p id="suggested-day">Comparando os treinos disponíveis com o dia de hoje.</p></div></div>
+        <div class="s-head"><b id="s-count">Aguardando treino</b><span id="s-pct">0%</span></div>
+        <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="s-track"><span id="s-bar" style="width:0"></span></div>
         <div class="kpis">
-          <div class="kpi"><b id="k-ex">8</b><small>Exercícios</small></div>
-          <div class="kpi"><b id="k-sets">22</b><small>Séries</small></div>
-          <div class="kpi"><b>45 min</b><small>Duração est.</small></div>
+          <div class="kpi"><b id="k-ex">0</b><small>Exercícios</small></div>
+          <div class="kpi"><b id="k-sets">0</b><small>Séries</small></div>
+          <div class="kpi"><b>—</b><small>Duração est.</small></div>
         </div>
       </section>
 
-      <div class="sec-head"><h2>Aquecimento</h2><span id="c-warm">1/2 · 5-10 min</span></div>
+      <section class="workout-picker" aria-labelledby="workout-picker-title"><div class="sec-head"><h2 id="workout-picker-title">Todas as fichas ativas</h2><span>Escolha um treino</span></div><ul class="list ficha-list" id="l-fichas"></ul></section>
+
+      <div class="sec-head" hidden><h2>Aquecimento</h2><span id="c-warm">Aquecimento opcional</span></div>
       <ul class="list" id="l-warm"></ul>
 
-      <div class="sec-head"><h2>Treino A · Peito e Tríceps</h2><span id="c-main">0/6 · ficha Hipertrofia ABC</span></div>
+      <div class="sec-head"><h2>Exercícios</h2><span id="c-main">Selecione uma ficha</span></div>
       <ul class="list" id="l-main"></ul>
 
       <div class="dock">
@@ -86,7 +89,16 @@
   </main>
 </div>
 
-<script src="../js/painel-aluno.js"></script>
+<dialog id="exercise-log-dialog" class="exercise-dialog" aria-labelledby="exercise-log-title">
+  <form method="dialog">
+    <h2 id="exercise-log-title">Concluir exercício</h2><input name="exercicio_id" type="hidden"><input name="nome_exercicio" type="hidden">
+    <label>Carga realizada (kg)<input name="carga_realizada" type="number" min="0" step="0.5"></label>
+    <label>Séries concluídas<input name="series_concluidas" type="number" min="0" step="1" required></label>
+    <label>Feedback de fadiga<select name="feedback_fadiga"><option value="">Sem feedback</option><option value="baixa">Baixa</option><option value="moderada">Moderada</option><option value="alta">Alta</option></select></label>
+    <p id="exercise-log-error" role="alert"></p><div class="dialog-actions"><button type="button" class="dialog-cancel" data-dialog-cancel>Cancelar</button><button type="submit">Salvar execução</button></div>
+  </form>
+</dialog>
+<script type="module" src="../js/painel-aluno.js"></script>
 <script type="module" src="../js/profile-menu.js"></script>
 </body>
 </html>

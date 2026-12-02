@@ -23,7 +23,7 @@ Plataforma web de gestão de treinos para Personal Trainers e Alunos.
 - `alunos` (`id`, `perfil_id`, `professor_id` nullable, `tipo_perfil`, `objetivo`, `nivel`, `ativo`)
 - `fichas_treino` (`id`, `aluno_id`, `professor_id`, `titulo`, `descricao`, `ativa`, `criado_em`)
 - `exercicios` (`id`, `ficha_id`, `nome`, `series`, `repeticoes`, `carga_sugerida`, `tempo_descanso_seg`, `ordem`)
-- `historico_execucoes` (`id`, `aluno_id`, `ficha_id`, `exercicio_id`, `data_execucao`, `concluido`)
+- `historico_execucoes` (`id`, `aluno_id`, `ficha_id`, `exercicio_id`, `data_execucao`)
 
 ## 4. Invariantes de Segurança & Banco (NUNCA VIOLAR)
 1. **Zero Recursão em RLS:** Policies em `public.perfis` NUNCA devem consultar `alunos` ou `professores` diretamente. Usar sempre funções `SECURITY DEFINER` com `SET row_security = off` (`meu_perfil_id()`, `sou_professor()`, `ids_perfis_visiveis_professor()`).
