@@ -60,7 +60,7 @@
       <a aria-disabled="true"><svg class="i"><use href="#i-chart"/></svg>Avaliações</a>
       <a href="./progresso.html"><svg class="i"><use href="#i-trend-up"/></svg>Progresso</a>
       <a ><svg class="i"><use href="#i-calendar"/></svg>Calendário</a>
-      <a ><svg class="i"><use href="#i-message"/></svg>Mensagens<span class="badge">3</span></a>
+      <a ><svg class="i"><use href="#i-message"/></svg>Mensagens</a>
       <a ><svg class="i"><use href="#i-wallet"/></svg>Financeiro</a>
       <a ><svg class="i"><use href="#i-settings"/></svg>Configurações</a>
     </nav>
@@ -97,23 +97,23 @@
     <section class="grid stats" aria-label="Resumo">
       <article class="card stat">
         <div class="stat-top"><span>Total de Alunos</span><svg class="i"><use href="#i-users"/></svg></div>
-        <div class="v">18</div>
-        <span class="n up">+2 este mês <svg class="i"><use href="#i-arrow-ur"/></svg></span>
+        <div class="v">—</div>
+        <span class="n">alunos vinculados</span>
       </article>
       <article class="card stat">
         <div class="stat-top"><span>Fichas Ativas</span><svg class="i"><use href="#i-dumbbell"/></svg></div>
-        <div class="v">16</div>
-        <span class="n up">+1 este mês <svg class="i"><use href="#i-arrow-ur"/></svg></span>
+        <div class="v">—</div>
+        <span class="n">—</span>
       </article>
       <article class="card stat">
-        <div class="stat-top"><span>Avaliações Pendentes</span><svg class="i"><use href="#i-calendar-check"/></svg></div>
-        <div class="v">3</div>
-        <a class="n" href="#">ver detalhes <svg class="i"><use href="#i-arrow-r"/></svg></a>
+        <div class="stat-top"><span>Alunos sem Ficha</span><svg class="i"><use href="#i-calendar-check"/></svg></div>
+        <div class="v">—</div>
+        <span class="n">sem ficha ativa</span>
       </article>
       <article class="card stat">
-        <div class="stat-top"><span>Meta de Crescimento</span><svg class="i"><use href="#i-trend-up"/></svg></div>
-        <div class="v">78%</div>
-        <div class="track" role="img" aria-label="78% da meta"><span style="width:78%"></span></div>
+        <div class="stat-top"><span>Alunos com Ficha Ativa</span><svg class="i"><use href="#i-trend-up"/></svg></div>
+        <div class="v">—</div>
+        <div class="track" role="img" aria-label="0% dos alunos com ficha ativa"><span style="width:0%"></span></div>
       </article>
     </section>
 
@@ -145,7 +145,7 @@
           <label class="select" for="f-status">
             <select id="f-status" aria-label="Filtrar por status">
               <option value="">Todos os status</option>
-              <option>Ativo</option><option>Pausado</option>
+              <option value="ativo">Ativo</option><option value="sem-ficha">Sem ficha</option>
             </select>
             <svg class="i"><use href="#i-chevron"/></svg>
           </label>
@@ -179,18 +179,15 @@
             <input id="q-fichas" type="search" placeholder="Buscar ficha de treino..." autocomplete="off">
           </label>
           <label class="select" for="f-plano-f">
-            <select id="f-plano-f" aria-label="Filtrar fichas por plano">
-              <option value="">Todos os alunos</option>
-              <option>Plano A</option><option>Plano B</option><option>Plano C</option>
-              <option>Plano D</option><option>Plano E</option><option>Plano F</option>
+            <select id="f-plano-f" aria-label="Filtrar fichas por status">
+              <option value="">Todas as fichas</option>
+              <option value="ativa">Ativas</option><option value="inativa">Inativas</option>
             </select>
             <svg class="i"><use href="#i-chevron"/></svg>
           </label>
           <label class="select" for="f-aluno-f">
             <select id="f-aluno-f" aria-label="Filtrar fichas por aluno">
               <option value="">Todos os alunos</option>
-              <option value="com">Com aluno</option>
-              <option value="livre">Disponíveis</option>
             </select>
             <svg class="i"><use href="#i-chevron"/></svg>
           </label>
