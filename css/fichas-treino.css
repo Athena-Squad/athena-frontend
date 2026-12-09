@@ -189,6 +189,16 @@
   .athena-modal input, .athena-modal select { width: 100%; min-height: 40px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--card-2); color: var(--fg); font: inherit; }
   .athena-modal .athena-check { display: flex; align-items: center; }
   .athena-modal .athena-check input { width: auto; min-height: 0; }
+  .exercise-rows { display: grid; gap: 10px; }
+  .exercise-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .exercise-row legend { color: var(--teal); padding-inline: 5px; }
+  .exercise-row label:first-of-type { grid-column: 1 / -1; }
+  .exercise-remove { justify-self: start; }
+  .btn.danger { background: #b83b46; color: #fff; }
+  .btn.danger:hover { background: #d34b57; }
+  .btn-out.danger { border-color: rgba(211,75,87,.55); color: #ff929a; }
+  .btn-out.danger:hover { border-color: #d34b57; background: rgba(211,75,87,.1); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
 
   /* Detalhe */
   .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 16px; }
@@ -253,4 +263,6 @@
     .minis { gap: 8px; }
     .mini { padding: 12px; }
     .mini b { font-size: 20px; }
+    .exercise-row { grid-template-columns: 1fr; }
+    .exercise-row label:first-of-type { grid-column: auto; }
   }

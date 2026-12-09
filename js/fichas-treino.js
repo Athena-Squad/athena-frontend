@@ -27,9 +27,10 @@ function modal(title, body, onSubmit) {
     if (!event.target.matches('form')) return;
     event.preventDefault();
     const submit = event.target.querySelector('[type=submit]');
+    const submitLabel = submit?.textContent;
     if (submit) { submit.disabled = true; submit.textContent = 'Salvando…'; }
     try { await onSubmit(event.target, close); }
-    catch (error) { console.error('Falha ao salvar:', error); alert(error.message || 'Não foi possível salvar.'); if (submit) { submit.disabled = false; submit.textContent = 'Salvar'; } }
+    catch (error) { console.error('Falha ao salvar:', error); alert(error.message || 'Não foi possível salvar.'); if (submit) { submit.disabled = false; submit.textContent = submitLabel || 'Salvar'; } }
   });
   return host;
 }
@@ -68,7 +69,7 @@ function renderDetalhe() {
   const duracao = `${Math.round(segundos / 60)} min`;
   $('#t-det').textContent = ficha ? ficha.titulo : 'Selecione uma ficha';
   $('#d-sub').textContent = ficha ? `${alunoNome(ficha.aluno_id)} · ${diaLabel(ficha.dia_semana)} · Ordem ${ficha.ordem ?? '—'}` : '';
-  ['#duplicar', '#editar', '#add'].forEach((selector) => { $(selector).disabled = !ficha; });
+  ['#duplicar', '#editar', '#excluir', '#add'].forEach((selector) => { $(selector).disabled = !ficha; });
   $('#m-ex').textContent = ficha ? exercises.length : '—';
   $('#m-sets').textContent = ficha ? sets : '—';
   $('#m-dur').textContent = ficha ? duracao : '—';
@@ -102,26 +103,112 @@ async function loadData() {
   renderTudo();
 }
 
+function htmlExerciseRow(exercise = {}, index = 0) {
+  const id = exercise.id ? `data-id="${esc(exercise.id)}"` : '';
+  return `<fieldset class="exercise-row" ${id}>
+    <legend>Exercício ${index + 1}</legend>
+    <label>Nome<input name="nome" required maxlength="100" value="${esc(exercise.nome || '')}"></label>
+    <label>Séries<input name="series" type="number" min="1" step="1" value="${esc(exercise.series ?? 3)}" required></label>
+    <label>Repetições<input name="repeticoes" value="${esc(exercise.repeticoes ?? 10)}" required></label>
+    <label>Carga sugerida (kg)<input name="carga_sugerida" type="number" min="0" step="0.5" value="${exercise.carga_sugerida == null ? '' : esc(exercise.carga_sugerida)}"></label>
+    <label>Descanso (segundos)<input name="tempo_descanso_seg" type="number" min="0" step="1" value="${esc(exercise.tempo_descanso_seg ?? 60)}" required></label>
+    <button type="button" class="btn-out exercise-remove" data-remove-exercise>Remover exercício</button>
+  </fieldset>`;
+}
+
 function abrirFormFicha(ficha = null) {
   const editando = Boolean(ficha);
   if (!editando && !state.alunos.length) {
     modal('Nova ficha', '<p>Você ainda não possui alunos vinculados. Vincule um aluno na Base de Alunos para criar fichas.</p>', () => {});
     return;
   }
+
   const opcoes = state.alunos.map((aluno) => `<option value="${esc(aluno.perfil_id)}">${esc(aluno.perfis?.nome_completo || 'Aluno')}</option>`).join('');
-  const host = modal(editando ? 'Editar ficha' : 'Nova ficha', `<form id="ficha-form"><label>Aluno<select name="aluno_id" required>${opcoes}</select></label><label>Título da ficha<input name="titulo" required maxlength="100" placeholder="Ex.: Treino A - Peito e Tríceps"></label><label>Dia da semana (opcional)<select name="dia_semana">${diaOptionsHtml(ficha?.dia_semana ?? null)}</select></label><label>Ordem<input name="ordem" type="number" min="0" max="32767" step="1" required></label><label class="athena-check"><input type="checkbox" name="ativa" checked> Ficha ativa</label><button class="btn" type="submit">Salvar</button></form>`, async (form, close) => {
-    const campos = { titulo: form.elements.titulo.value.trim(), ativa: form.elements.ativa.checked, dia_semana: normalizarDia(form.elements.dia_semana.value), ordem: Number(form.elements.ordem.value) };
+  const exerciciosIniciais = editando ? exerciciosFicha(ficha.id) : [];
+  const host = modal(editando ? 'Editar ficha' : 'Nova ficha', `<form id="ficha-form">
+    <label>Aluno<select name="aluno_id" required>${opcoes}</select></label>
+    <label>Título da ficha<input name="titulo" required maxlength="100" placeholder="Ex.: Treino A - Peito e Tríceps"></label>
+    <label>Dia da semana (opcional)<select name="dia_semana">${diaOptionsHtml(ficha?.dia_semana ?? null)}</select></label>
+    <label>Ordem<input name="ordem" type="number" min="0" max="32767" step="1" required></label>
+    <label class="athena-check"><input type="checkbox" name="ativa" checked> Ficha ativa</label>
+    <h3>Exercícios</h3>
+    <div class="exercise-rows">${exerciciosIniciais.map((item, index) => htmlExerciseRow(item, index)).join('')}</div>
+    <button type="button" class="btn-out" data-add-exercise>+ Adicionar exercício</button>
+    <button class="btn" type="submit">${editando ? 'Salvar alterações' : 'Criar ficha'}</button>
+  </form>`, async (form, close) => {
+    const campos = {
+      titulo: form.elements.titulo.value.trim(),
+      ativa: form.elements.ativa.checked,
+      dia_semana: normalizarDia(form.elements.dia_semana.value),
+      ordem: Number(form.elements.ordem.value)
+    };
+    const rows = [...form.querySelectorAll('.exercise-row')];
+    const exerciciosEnviados = rows.map((row, index) => {
+      const exercise = {
+        ficha_id: editando ? ficha.id : null,
+        nome: row.querySelector('[name="nome"]').value.trim(),
+        series: Number(row.querySelector('[name="series"]').value),
+        repeticoes: row.querySelector('[name="repeticoes"]').value.trim(),
+        carga_sugerida: row.querySelector('[name="carga_sugerida"]').value === '' ? null : Number(row.querySelector('[name="carga_sugerida"]').value),
+        tempo_descanso_seg: Number(row.querySelector('[name="tempo_descanso_seg"]').value),
+        ordem: index + 1
+      };
+      if (row.dataset.id) exercise.id = row.dataset.id;
+      return exercise;
+    });
+
+    let fichaId = ficha?.id;
     if (editando) {
-      const { data, error } = await supabase.from('fichas_treino').update(campos).eq('id', ficha.id).select('id');
+      const { data, error } = await supabase.from('fichas_treino').update(campos).eq('id', ficha.id).eq('professor_id', state.perfil.id).select('id');
       if (error) throw error;
       if (!data?.length) throw new Error('Não foi possível alterar a ficha (sem permissão ou ficha inexistente).');
     } else {
       const { data, error } = await supabase.from('fichas_treino').insert({ ...campos, aluno_id: form.elements.aluno_id.value, professor_id: state.perfil.id }).select('id').single();
       if (error) throw error;
-      state.selecionada = data.id;
+      fichaId = data.id;
     }
-    close(); await loadData();
+
+    try {
+      const exerciciosNovos = [];
+      for (const exercise of exerciciosEnviados) {
+        const { id, ...camposExercicio } = exercise;
+        if (id) {
+          const { data, error } = await supabase.from('exercicios').update(camposExercicio)
+            .eq('id', id).eq('ficha_id', fichaId).select('id');
+          if (error) throw error;
+          if (!data?.length) throw new Error(`Não foi possível atualizar o exercício "${exercise.nome}".`);
+        } else {
+          exerciciosNovos.push({ ...camposExercicio, ficha_id: fichaId });
+        }
+      }
+
+      if (exerciciosNovos.length) {
+        const { error } = await supabase.from('exercicios').insert(exerciciosNovos);
+        if (error) throw error;
+      }
+
+      if (editando) {
+        const idsMantidos = new Set(exerciciosEnviados.filter((item) => item.id).map((item) => item.id));
+        const idsRemovidos = exerciciosIniciais.filter((item) => !idsMantidos.has(item.id)).map((item) => item.id);
+        if (idsRemovidos.length) {
+          const { error } = await supabase.from('exercicios').delete().in('id', idsRemovidos).eq('ficha_id', fichaId);
+          if (error) {
+            const motivo = error.code === '23503' ? 'Há registros de histórico vinculados a este exercício.' : error.message;
+            throw new Error(`A ficha foi atualizada, mas não foi possível remover um ou mais exercícios. ${motivo}`);
+          }
+        }
+      }
+    } catch (error) {
+      // Mantém a interface sincronizada mesmo se uma etapa secundária falhar após o UPDATE da ficha.
+      await loadData().catch((loadError) => console.error('Falha ao atualizar a tela após erro na edição:', loadError));
+      throw error;
+    }
+
+    state.selecionada = fichaId;
+    close();
+    await loadData();
   });
+
   const form = $('#ficha-form', host);
   if (editando) {
     form.elements.aluno_id.value = ficha.aluno_id;
@@ -134,6 +221,41 @@ function abrirFormFicha(ficha = null) {
     form.elements.aluno_id.addEventListener('change', sincronizarOrdem);
     sincronizarOrdem();
   }
+
+  const exerciseRows = $('.exercise-rows', host);
+  host.addEventListener('click', (event) => {
+    if (event.target.closest('[data-add-exercise]')) {
+      exerciseRows.insertAdjacentHTML('beforeend', htmlExerciseRow({}, exerciseRows.children.length));
+    }
+    if (event.target.closest('[data-remove-exercise]')) {
+      event.target.closest('.exercise-row')?.remove();
+      [...exerciseRows.children].forEach((row, index) => { row.querySelector('legend').textContent = `Exercício ${index + 1}`; });
+    }
+  });
+}
+
+function confirmarExclusaoFicha(ficha) {
+  if (!ficha) return;
+  const host = modal('Excluir ficha de treino', `<form id="confirm-delete-form">
+    <p>Tem certeza de que deseja excluir a ficha <strong>${esc(ficha.titulo)}</strong> de ${esc(alunoNome(ficha.aluno_id))}?</p>
+    <p>Esta ação não poderá ser desfeita.</p>
+    <button class="btn danger" type="submit">Excluir ficha</button>
+  </form>`, async (_form, close) => {
+    const { data, error } = await supabase.from('fichas_treino').delete()
+      .eq('id', ficha.id)
+      .eq('professor_id', state.perfil.id)
+      .select('id');
+    if (error) {
+      if (error.code === '23503') throw new Error('Não foi possível excluir esta ficha porque existem registros vinculados no banco de dados.');
+      throw error;
+    }
+    if (!data?.length) throw new Error('Não foi possível excluir a ficha (sem permissão ou ficha inexistente).');
+    state.selecionada = null;
+    close();
+    await loadData();
+  });
+  const submit = $('#confirm-delete-form [type="submit"]', host);
+  if (submit) submit.textContent = 'Excluir ficha';
 }
 
 function abrirFormExercicio() {
@@ -176,6 +298,7 @@ $('#fichas').addEventListener('click', (event) => {
 });
 $('#nova').addEventListener('click', () => abrirFormFicha());
 $('#editar').addEventListener('click', () => abrirFormFicha(fichaSelecionada()));
+$('#excluir').addEventListener('click', () => confirmarExclusaoFicha(fichaSelecionada()));
 $('#duplicar').addEventListener('click', duplicarFicha);
 $('#add').addEventListener('click', abrirFormExercicio);
 ['busca-geral', 'q-fichas'].forEach((id) => $(`#${id}`).addEventListener('input', renderLista));

@@ -52,7 +52,7 @@ function renderAlunos() {
     const progress = exercises.length ? Math.min(100, Math.round(done / exercises.length * 100)) : 0;
     const plano = fichas.length ? fichas.map((ficha) => `<span class="plano-item">${esc(ficha.titulo)} ${diaBadgeHtml(ficha.dia_semana)}</span>`).join('') : 'Sem ficha';
     const status = fichas.length ? '<span class="pill ok">Ativo</span>' : '<span class="pill pause">Sem ficha</span>';
-    return `<tr data-student="${esc(aluno.perfil_id)}"><td><div class="who"><span class="avatar">${esc(initials(name))}</span><div><b>${esc(name)}</b><small>${esc(aluno.objetivo || 'Aluno')}</small></div></div></td><td>${esc(aluno.objetivo || 'Não definido')}</td><td>${plano}</td><td>${status}</td><td><div class="pc"><span>${progress}%</span><div class="track" role="img" aria-label="Progresso ${progress}%"><span style="width:${progress}%"></span></div></div></td><td><div class="acts"><button class="ib" type="button" data-action="view" aria-label="Ver aluno" title="Visualizar">${icon('i-eye')}</button><button class="ib" type="button" data-action="edit" aria-label="Editar objetivo" title="Editar">${icon('i-pencil')}</button><button class="ib" type="button" data-action="more" aria-label="Mais ações" title="Mais ações">${icon('i-more')}</button></div></td></tr>`;
+    return `<tr data-student="${esc(aluno.perfil_id)}"><td><div class="who"><span class="avatar">${esc(initials(name))}</span><div><b>${esc(name)}</b><small>${esc(aluno.objetivo || 'Aluno')}</small></div></div></td><td>${esc(aluno.objetivo || 'Não definido')}</td><td>${plano}</td><td>${status}</td><td><div class="pc"><span>${progress}%</span><div class="track" role="img" aria-label="Progresso ${progress}%"><span style="width:${progress}%"></span></div></div></td><td><div class="acts"><button class="ib" type="button" data-action="view" aria-label="Ver aluno" title="Visualizar">${icon('i-eye')}</button><button class="ib" type="button" data-action="edit" aria-label="Editar objetivo" title="Editar">${icon('i-pencil')}</button><button class="ib" type="button" data-action="more" aria-label="Mais ações" aria-expanded="false" title="Mais ações">${icon('i-more')}</button></div></td></tr>`;
   }).join('');
 }
 function icon(id) { return `<svg class="i"><use href="#${id}"></use></svg>`; }
@@ -134,14 +134,32 @@ function showEdit(aluno) {
     close(); await loadData();
   });
 }
+function closeStudentDropdown() {
+  const open = document.querySelector('.student-actions-popover');
+  if (!open) return;
+  const trigger = open.closest('.acts')?.querySelector('[data-action="more"]');
+  trigger?.setAttribute('aria-expanded', 'false');
+  open.remove();
+}
+
 function showMore(aluno, button) {
-  document.querySelector('.student-actions-popover')?.remove();
-  const pop = document.createElement('div'); pop.className = 'student-actions-popover';
+  const current = button.closest('.acts')?.querySelector('.student-actions-popover');
+  if (current) {
+    closeStudentDropdown();
+    return;
+  }
+
+  closeStudentDropdown();
+  const pop = document.createElement('div');
+  pop.className = 'student-actions-popover';
   pop.innerHTML = '<button type="button" data-do="new">Nova ficha para este aluno</button><button type="button" data-do="unlink">Desvincular aluno</button>';
   button.closest('.acts').append(pop);
+  button.setAttribute('aria-expanded', 'true');
+
   pop.addEventListener('click', async (event) => {
+    event.stopPropagation();
     const action = event.target.closest('button')?.dataset.do;
-    pop.remove();
+    closeStudentDropdown();
     if (action === 'new') openNewFicha(aluno.perfil_id);
     if (action === 'unlink' && confirm(`Desvincular ${aluno.perfis?.nome_completo || 'este aluno'}?`)) {
       const { error } = await supabase.from('alunos').update({ professor_id: null }).eq('perfil_id', aluno.perfil_id);
@@ -150,6 +168,14 @@ function showMore(aluno, button) {
     }
   });
 }
+
+// Fecha o menu ao clicar fora dele ou pressionar Escape.
+document.addEventListener('click', (event) => {
+  if (!event.target.closest('.student-actions-popover, [data-action="more"]')) closeStudentDropdown();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') closeStudentDropdown();
+});
 function openAddStudent() {
   const run = async () => {
     const { data, error } = await supabase.from('alunos').select('perfil_id, objetivo, perfis (nome_completo)').is('professor_id', null);
